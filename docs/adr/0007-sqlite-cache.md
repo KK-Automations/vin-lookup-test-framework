@@ -24,7 +24,8 @@ A single SQLite file (WAL mode, stdlib `sqlite3`, no ORM) with three tables:
 - `catalog_cache`: makes and models payloads for the explorer, TTL 7 days.
 
 `?refresh=1` bypasses the cache. Connections are short lived per call with
-`busy_timeout`, which is safe under two gunicorn workers at this scale.
+`busy_timeout`, which is safe under a threaded gunicorn worker at this
+scale (ADR 0015).
 
 ## Consequences
 

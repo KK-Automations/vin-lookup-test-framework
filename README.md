@@ -49,7 +49,8 @@ to `.env` to add CarAPI or Auto.dev.
 Live on Render's free tier via `render.yaml` (Docker blueprint). To deploy
 your own: render.com, New > Blueprint, point it at this repo. Free plan has
 no persistent disk, so the cache resets on restart; correctness isn't
-affected, providers are just re-queried.
+affected, providers are just re-queried. It also sleeps after 15 minutes
+idle, so the first request after a quiet stretch can take about a minute.
 
 ## API
 
