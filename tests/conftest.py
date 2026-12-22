@@ -1,3 +1,6 @@
+import re
+
+import allure
 import pytest
 
 from app import create_app
@@ -44,4 +47,54 @@ def app(settings):
 
 @pytest.fixture
 def client(app):
-    return app.test_client()
+    test_client = app.test_client()
+    send = test_client.open
+
+    def traced_open(*args, **kwargs):
+        response = send(*args, **kwargs)
+        method = kwargs.get("method", "GET")
+        path = args[0] if args else kwargs.get("path", "")
+        with allure.step(f"{method} {path} returned {response.status_code}"):
+            if response.is_json:
+                allure.attach(
+                    response.get_data(as_text=True),
+                    name="response body",
+                    attachment_type=allure.attachment_type.JSON,
+                )
+            else:
+                allure.attach(
+                    response.get_data(as_text=True)[:2000],
+                    name="response body (first 2000 characters)",
+                    attachment_type=allure.attachment_type.TEXT,
+                )
+        return response
+
+    test_client.open = traced_open
+    return test_client
+
+
+def pytest_collection_modifyitems(items):
+    """Give each test a plain-English Allure title, unless it already has one."""
+    for item in items:
+        function = getattr(item, "function", None)
+        if function is None or hasattr(function, "__allure_display_name__"):
+            continue
+        words = re.sub(r"^test_", "", function.__name__).replace("_", " ")
+        function.__allure_display_name__ = words[:1].upper() + words[1:]
+
+
+@pytest.fixture(autouse=True)
+def _allure_context(request):
+    """Name the story after the test class and show a readable parametrize case."""
+    if request.node.cls is not None:
+        words = re.sub(r"(?<!^)(?=[A-Z])", " ", request.node.cls.__name__.removeprefix("Test"))
+        story = " ".join(
+            word.upper() if word.lower() in {"vin", "api"} else word.lower()
+            for word in words.split()
+        )
+        allure.dynamic.story(story[:1].upper() + story[1:])
+    callspec = getattr(request.node, "callspec", None)
+    if callspec is not None:
+        for name in callspec.params:
+            allure.dynamic.parameter(name, "", mode=allure.parameter_mode.HIDDEN)
+        allure.dynamic.parameter("case", callspec.id)
