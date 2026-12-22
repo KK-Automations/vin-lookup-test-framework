@@ -3,6 +3,7 @@
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass
 
 from app.cache.repository import VinCacheRepository
@@ -31,6 +32,8 @@ class LookupResult:
 
 
 class LookupService:
+    grace_s = 1.0
+
     def __init__(self, settings, providers: list[VinProvider] | None = None,
                  repository: VinCacheRepository | None = None) -> None:
         self.settings = settings
@@ -113,24 +116,39 @@ class LookupService:
     def _fan_out(self, vin: str, providers: list[VinProvider]) -> list[ProviderResult]:
         if not providers:
             return []
-        with ThreadPoolExecutor(max_workers=len(providers)) as executor:
-            futures = {
-                executor.submit(self._run_provider, provider, vin): provider
-                for provider in providers
-            }
-            results = []
+        executor = ThreadPoolExecutor(max_workers=len(providers))
+        started = time.monotonic()
+        futures = {
+            executor.submit(self._run_provider, provider, vin): provider
+            for provider in providers
+        }
+        results = []
+        try:
             for future, provider in futures.items():
+                budget = provider.timeout_s + self.grace_s
+                remaining = max(started + budget - time.monotonic(), 0)
                 try:
-                    results.append(future.result(timeout=provider.timeout_s + 2))
-                except Exception as exc:  # timeout or unexpected bug stays isolated
+                    results.append(future.result(timeout=remaining))
+                except FutureTimeout:
+                    error = f"{provider.display_name} timed out after {budget:g}s"
+                    logger.warning(error)
+                    results.append(self._failed(provider, error, started))
+                except Exception as exc:  # unexpected bug stays isolated
                     logger.warning("Provider %s failed: %s", provider.name, exc)
-                    results.append(ProviderResult(
-                        provider=provider.name,
-                        display_name=provider.display_name,
-                        ok=False, record=None, raw=None,
-                        error=str(exc), latency_ms=0,
-                    ))
-            return results
+                    results.append(self._failed(provider, str(exc) or repr(exc), started))
+        finally:
+            # wait=False so a hung provider can't hold the request past its deadline
+            executor.shutdown(wait=False, cancel_futures=True)
+        return results
+
+    @staticmethod
+    def _failed(provider: VinProvider, error: str, started: float) -> ProviderResult:
+        return ProviderResult(
+            provider=provider.name,
+            display_name=provider.display_name,
+            ok=False, record=None, raw=None, error=error,
+            latency_ms=int((time.monotonic() - started) * 1000),
+        )
 
     @staticmethod
     def _run_provider(provider: VinProvider, vin: str) -> ProviderResult:

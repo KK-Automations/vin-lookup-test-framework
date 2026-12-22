@@ -22,4 +22,8 @@ EXPOSE 8000
 
 # PORT is injected by most container hosting platforms (Render, Fly, etc.);
 # it falls back to 8000 for local docker compose runs where PORT is unset.
-CMD gunicorn --workers 2 --bind 0.0.0.0:${PORT:-8000} "app:create_app()"
+# One threaded worker: free instance has 0.1 CPU, threads keep a slow lookup
+# from blocking other requests.
+CMD gunicorn --worker-class gthread --workers 1 --threads 4 --timeout 30 \
+    --access-logfile - --error-logfile - \
+    --bind 0.0.0.0:${PORT:-8000} "app:create_app()"
