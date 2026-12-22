@@ -1,3 +1,12 @@
+import allure
+
+pytestmark = [
+    allure.epic("Honest VIN"),
+    allure.feature("Web pages"),
+    allure.severity(allure.severity_level.NORMAL),
+]
+
+
 class TestPages:
     def test_index_renders(self, client):
         response = client.get("/")

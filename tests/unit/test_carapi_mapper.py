@@ -1,5 +1,13 @@
+import allure
+
 from app.providers.carapi import CarApiProvider
 from config.settings import Settings
+
+pytestmark = [
+    allure.epic("Honest VIN"),
+    allure.feature("CarAPI mapping"),
+    allure.severity(allure.severity_level.NORMAL),
+]
 
 PAYWALL = ("*** (NOTE: Data is limited to 2015-2020 for non-paying users. "
            "Subscribe to unlock this data.)")

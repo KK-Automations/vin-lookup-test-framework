@@ -1,5 +1,13 @@
+import allure
+
 from app.domain.check_digit import check_digit_valid
 from app.domain.suggestions import suggest_corrections
+
+pytestmark = [
+    allure.epic("Honest VIN"),
+    allure.feature("Typo suggestions"),
+    allure.severity(allure.severity_level.NORMAL),
+]
 
 
 class TestIllegalCharacterSuggestions:

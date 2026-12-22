@@ -1,3 +1,12 @@
+import allure
+
+pytestmark = [
+    allure.epic("Honest VIN"),
+    allure.feature("JSON API"),
+    allure.severity(allure.severity_level.CRITICAL),
+]
+
+
 class TestVinApi:
     def test_decode_returns_consensus_payload(self, client):
         response = client.get("/api/v1/vin/1HGCM82633A004352")

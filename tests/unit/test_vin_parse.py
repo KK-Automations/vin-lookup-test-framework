@@ -1,5 +1,13 @@
+import allure
+
 from app.domain.model_year import decode_model_year
 from app.domain.vin import normalize_vin, parse_vin
+
+pytestmark = [
+    allure.epic("Honest VIN"),
+    allure.feature("VIN parsing"),
+    allure.severity(allure.severity_level.NORMAL),
+]
 
 
 class TestNormalize:

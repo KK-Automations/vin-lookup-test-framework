@@ -1,6 +1,14 @@
 from unittest.mock import Mock, patch
 
+import allure
+
 from app.services.explorer import MIN_YEAR, ExplorerService
+
+pytestmark = [
+    allure.epic("Honest VIN"),
+    allure.feature("Make, model, year explorer"),
+    allure.severity(allure.severity_level.NORMAL),
+]
 
 
 def make_service(settings, max_year=2027):

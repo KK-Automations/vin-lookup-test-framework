@@ -1,3 +1,5 @@
+import allure
+
 from app.consensus.engine import (
     CONFIRMED,
     CONFLICT,
@@ -7,6 +9,12 @@ from app.consensus.engine import (
 )
 from app.domain.records import VehicleRecord
 from app.providers.base import ProviderResult
+
+pytestmark = [
+    allure.epic("Honest VIN"),
+    allure.feature("Consensus badges"),
+    allure.severity(allure.severity_level.CRITICAL),
+]
 
 
 def make_result(provider: str, fields: dict) -> ProviderResult:
