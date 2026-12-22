@@ -22,11 +22,24 @@ labels, so even a built report would have been one flat list of names.
    deploys the same report to GitHub Pages with the official Pages actions.
    Pages is free for public repos. The deploy does not use a `gh-pages`
    branch, because the repository ruleset blocks pushes to every branch.
+4. **Fill the empty panels.** `tests/conftest.py` gives every test a plain
+   English title (from its function name), names the story after its test
+   class, shows the parametrize id as a "case" parameter, and records each
+   web test request as a step with the response attached. The report job
+   writes `executor.json` so the Executors panel names the CI run.
+5. **Keep trend history without a branch.** Before generating, the job
+   downloads the previous `history/*.json` files from the live Pages site,
+   so each new report extends the trend. The first run has nothing to
+   download and simply starts the history.
 
 ## Consequences
 
 - The README links to a current, browsable report at no cost.
-- Only the latest run is kept. Trend history would need somewhere to store
-  it between runs and is not worth it here.
+- The trend chart fills in from the second published run onward. Allure
+  keeps the last 20 entries.
+- The Categories panel stays empty while every test passes. That is
+  correct, not missing data.
+- Pages caches for about 10 minutes, so a browser may show the previous
+  page right after a deploy.
 - Pages must be set to "GitHub Actions" as its source in the repository
   settings before the first publish, or the deploy job fails.
