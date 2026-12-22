@@ -1,7 +1,15 @@
 import time
 
+import allure
+
 from app.services.lookup import LookupService
 from tests.conftest import FakeProvider
+
+pytestmark = [
+    allure.epic("Honest VIN"),
+    allure.feature("Lookup service"),
+    allure.severity(allure.severity_level.CRITICAL),
+]
 
 VIN = "1HGCM82633A004352"
 

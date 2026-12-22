@@ -69,6 +69,11 @@ pytest
 ruff check app tests config
 ```
 
+Latest test report (Allure, rebuilt on every push to main):
+https://kk-automations.github.io/vin-lookup-test-framework/. To build one
+locally, run `pytest --alluredir=allure-results` then
+`allure serve allure-results` (needs Java and the Allure CLI).
+
 ## More
 
 - Architecture and diagrams: [docs/architecture.md](docs/architecture.md),

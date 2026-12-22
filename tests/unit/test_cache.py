@@ -1,4 +1,12 @@
+import allure
+
 from app.cache.repository import CatalogCacheRepository, VinCacheRepository
+
+pytestmark = [
+    allure.epic("Honest VIN"),
+    allure.feature("Cache"),
+    allure.severity(allure.severity_level.NORMAL),
+]
 
 
 class TestVinCacheRepository:

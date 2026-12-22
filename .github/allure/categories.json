@@ -1,0 +1,19 @@
+[
+  {
+    "name": "Provider and timeout errors",
+    "messageRegex": ".*(timed out|request failed|Client Error|Server Error).*",
+    "matchedStatuses": ["failed", "broken"]
+  },
+  {
+    "name": "Product defects",
+    "matchedStatuses": ["failed"]
+  },
+  {
+    "name": "Test defects",
+    "matchedStatuses": ["broken"]
+  },
+  {
+    "name": "Ignored tests",
+    "matchedStatuses": ["skipped"]
+  }
+]

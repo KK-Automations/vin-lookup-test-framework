@@ -1,6 +1,13 @@
+import allure
 import pytest
 
 from app.domain.check_digit import check_digit_valid, compute_check_digit
+
+pytestmark = [
+    allure.epic("Honest VIN"),
+    allure.feature("Check digit"),
+    allure.severity(allure.severity_level.CRITICAL),
+]
 
 
 class TestComputeCheckDigit:

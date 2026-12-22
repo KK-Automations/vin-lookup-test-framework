@@ -8,12 +8,19 @@ must never survive mapping.
 import json
 from pathlib import Path
 
+import allure
 import pytest
 
 from app.domain.records import CANONICAL_FIELDS
 from app.providers.carapi import CarApiProvider
 from app.providers.nhtsa_vpic import NhtsaVpicProvider
 from config.settings import Settings
+
+pytestmark = [
+    allure.epic("Honest VIN"),
+    allure.feature("Provider contracts"),
+    allure.severity(allure.severity_level.CRITICAL),
+]
 
 FIXTURES = Path(__file__).parent.parent / "fixtures"
 
